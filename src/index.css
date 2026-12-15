@@ -1,0 +1,55 @@
+/* Only scan the client source for class names (not server/ or the plan documents). */
+@import "tailwindcss" source("../src");
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand blue, built around the login page colours #2563c9, #0a3a8c and #04143a. */
+  --color-brand-50: #eff5fe;
+  --color-brand-100: #dbe8fb;
+  --color-brand-200: #bcd3f6;
+  --color-brand-300: #8fb5ee;
+  --color-brand-400: #5a8fe0;
+  --color-brand-500: #2563c9;
+  --color-brand-600: #1a4fae;
+  --color-brand-700: #0a3a8c;
+  --color-brand-800: #082e70;
+  --color-brand-900: #061f4f;
+  --color-brand-950: #04143a;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  dialog {
+    margin: auto;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

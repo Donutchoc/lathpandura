@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Management Module - Setup Guide</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --card: #ffffff; --text: #0f172a; --muted: #4b5a70; --line: #dde3ee;
+    --brand: #0a3a8c; --brand-2: #2563c9; --soft: #eaf1fc;
+    --ok: #15803d; --ok-bg: #e8f6ed; --warn: #a15c00; --warn-bg: #fff4dc;
+    --bad: #b42318; --bad-bg: #fdeceb; --note-bg: #fffbea; --note-line: #ecd98a;
+    --code-bg: #0f1b33; --code-text: #dbe6ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220; --card: #121a2b; --text: #e6ebf5; --muted: #a3b0c6; --line: #26324b;
+      --brand: #8ab4ff; --brand-2: #6fa0ff; --soft: #18233a;
+      --ok: #5fd38a; --ok-bg: #12301f; --warn: #f2c063; --warn-bg: #33270f;
+      --bad: #ff9c90; --bad-bg: #3a1714; --note-bg: #231f10; --note-line: #5a4d1c;
+      --code-bg: #070d1a; --code-text: #cfdcff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  h1, h2, h3, h4 { line-height: 1.3; margin: 0; }
+  a { color: var(--brand-2); }
+  code { font: 0.9em ui-monospace, Consolas, monospace; background: var(--soft); padding: 2px 6px; border-radius: 4px; }
+
+  /* top bar */
+  .top { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
+  .top-in { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; }
+  .top h1 { font-size: 17px; color: var(--brand); flex: 1 1 240px; }
+  .top h1 small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+  .bar { flex: 1 1 160px; max-width: 220px; height: 9px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--brand-2); transition: width .25s; }
+  .count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  button:hover { background: var(--soft); }
+  button.danger { border-color: #e7b4ae; color: var(--bad); }
+
+  .layout { max-width: 1180px; margin: 0 auto; padding: 22px 20px 80px; display: grid; grid-template-columns: 250px 1fr; gap: 26px; }
+  nav.toc { position: sticky; top: 92px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; font-size: 14px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+  nav.toc a:hover, nav.toc a.on { background: var(--soft); color: var(--text); }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav.toc { display: none; } }
+
+  .intro { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--brand-2);
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 22px; }
+  .intro h2 { font-size: 18px; margin-bottom: 6px; }
+  .intro ul { margin: 8px 0 0; padding-left: 20px; }
+
+  section.part { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px 6px; margin-bottom: 22px; }
+  section.part > h2 { font-size: 20px; color: var(--brand); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  section.part > h2 .time { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--soft); padding: 3px 9px; border-radius: 99px; }
+  section.part > p.lead { color: var(--muted); margin: 6px 0 14px; }
+
+  ol.steps { list-style: none; margin: 0; padding: 0; }
+  li.step { border-top: 1px solid var(--line); padding: 16px 0; }
+  li.step:first-child { border-top: 0; }
+  .shead { display: flex; gap: 12px; align-items: flex-start; }
+  .shead h3 { font-size: 16px; flex: 1; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--brand-2); min-width: 34px; }
+  .sbody { padding-left: 46px; }
+  .sbody p { margin: 8px 0; }
+  .sbody ul, .sbody ol { margin: 8px 0; padding-left: 22px; }
+  .sbody li { margin: 4px 0; }
+  li.step.done { opacity: .62; }
+  li.step.done .shead h3 { text-decoration: line-through; }
+
+  .chk { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .chk input { width: 20px; height: 20px; accent-color: var(--brand-2); cursor: pointer; margin: 0; }
+
+  .cmd { position: relative; margin: 10px 0; }
+  .cmd pre { background: var(--code-bg); color: var(--code-text); margin: 0; padding: 14px 92px 14px 16px;
+    border-radius: 10px; overflow-x: auto; font: 13.5px/1.7 ui-monospace, Consolas, monospace; white-space: pre; }
+  .cmd button { position: absolute; top: 8px; right: 8px; background: #1e2c4d; color: #dbe6ff; border-color: #2d3f68; }
+  .cmd button:hover { background: #2a3a60; }
+
+  .see { background: var(--ok-bg); border: 1px solid var(--ok); border-left-width: 5px; border-radius: 10px;
+    padding: 10px 14px; margin: 10px 0; }
+  .see b { color: var(--ok); }
+  .warnbox { background: var(--warn-bg); border: 1px solid var(--note-line); border-left: 5px solid var(--warn);
+    border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  .warnbox b { color: var(--warn); }
+  .stop { background: var(--bad-bg); border: 1px solid #e7b4ae; border-left: 5px solid var(--bad);
+    border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  .stop b { color: var(--bad); }
+  .tip { background: var(--soft); border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
+
+  .tw { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 520px; }
+  th, td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+
+  .files { list-style: none; margin: 12px 0; padding: 0; }
+  .files li { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; background: var(--bg); flex-wrap: wrap; }
+  .files .fnum { font-weight: 700; color: var(--brand-2); min-width: 20px; }
+  .files code { font-size: 13px; background: none; padding: 0; color: var(--text); word-break: break-all; }
+  .files .what { color: var(--muted); font-size: 13px; flex: 1 1 200px; }
+  .files li.done { background: var(--ok-bg); border-color: var(--ok); }
+
+  footer.end { max-width: 1180px; margin: 0 auto; padding: 0 20px 60px; color: var(--muted); font-size: 14px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+    background: var(--brand); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: all .22s; z-index: 50; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media print {
+    .top, nav.toc, .cmd button, .intro { display: none !important; }
+    .layout { display: block; max-width: none; }
+    section.part { break-inside: avoid; border: 0; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <h1>Setup Guide - Order Management Module
+      <small>Lathpandura Agribiz Distributors Pvt Ltd &middot; do these steps yourself, in order</small>
+    </h1>
+    <div class="bar" title="How much you finished"><i id="barFill"></i></div>
+    <span class="count" id="count">0 of 0 steps done</span>
+    <button id="btnPrint" type="button">Print</button>
+    <button class="danger" id="btnClear" type="button">Clear ticks</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Parts"><ol id="toc"></ol></nav>
+
+  <main>
+    <div class="intro">
+      <h2>How to use this page</h2>
+      <ul>
+        <li>Do the parts in order, from top to bottom. Tick each step when it works.</li>
+        <li>Your ticks are saved in this browser, so you can close the page and come back.</li>
+        <li>Grey boxes are commands. Press <b>Copy</b>, then paste in the terminal and press Enter.</li>
+        <li>Green boxes say <b>what you should see</b>. If you see something else, look at <a href="#part10">Part 10 - When something goes wrong</a>.</li>
+        <li><b>Part 1 and Part 2 are enough to use the app.</b> Supabase (Part 3) can wait.</li>
+      </ul>
+    </div>
+
+    <!-- PART 1 -->
+    <section class="part" id="part1" data-title="1. Install the project">
+      <h2>Part 1. Install the project <span class="time">about 5 minutes, one time only</span></h2>
+      <p class="lead">This downloads the packages the project needs. You do it once.</p>
+      <ol class="steps">
+
+        <li class="step" data-step="1.1">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">1.1</span></label>
+            <h3>Check that Node.js is installed</h3>
+          </div>
+          <div class="sbody">
+            <p>Open a terminal. In VS Code: top menu <b>Terminal &rarr; New Terminal</b>. Type this and press Enter:</p>
+            <div class="cmd"><pre>node -v</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see:</b> a version number like <code>v22.13.0</code>. It must be <b>v20 or higher</b>.</div>
+            <div class="stop"><b>If you see "not recognized":</b> Node.js is not installed. Download the LTS version from
+              <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>, install it, close the terminal and open a new one.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="1.2">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">1.2</span></label>
+            <h3>Go to the project folder</h3>
+          </div>
+          <div class="sbody">
+            <p>If you opened the terminal inside VS Code with the project open, you are already there. To be sure, paste this:</p>
+            <div class="cmd"><pre>cd "C:\Users\Pasindu\OneDrive - Sri Lanka Institute of Information Technology\Desktop\Others\Thash-Y3-Project\frontend______"</pre><button type="button" class="copy">Copy</button></div>
+            <p>Then check you are in the right place:</p>
+            <div class="cmd"><pre>dir</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> the names <code>src</code>, <code>server</code>, <code>database</code>, <code>package.json</code> in the list.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="1.3">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">1.3</span></label>
+            <h3>Install the packages for the web app</h3>
+          </div>
+          <div class="sbody">
+            <div class="cmd"><pre>npm install</pre><button type="button" class="copy">Copy</button></div>
+            <p>Wait until it finishes. It can take 1 to 3 minutes.</p>
+            <div class="see"><b>You should see</b> a line like <code>added 248 packages</code> and then <code>found 0 vulnerabilities</code>.</div>
+            <div class="tip">A few yellow <b>warn</b> lines are normal. Only red <b>ERR!</b> lines are a problem.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="1.4">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">1.4</span></label>
+            <h3>Install the packages for the server</h3>
+          </div>
+          <div class="sbody">
+            <div class="cmd"><pre>cd server
+npm install</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> <code>added ... packages</code> again, with no red errors.</div>
+            <p>You are now inside the <code>server</code> folder. Keep this terminal open - Part 2 uses it.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PART 2 -->
+    <section class="part" id="part2" data-title="2. Run the app (no database)">
+      <h2>Part 2. Run the app without any database <span class="time">about 3 minutes</span></h2>
+      <p class="lead">The server can build a small database inside itself from your SQL files. This is the fastest way to see
+        the whole app working. Everything you create is erased when you stop the server - that is fine for testing.</p>
+      <ol class="steps">
+
+        <li class="step" data-step="2.1">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">2.1</span></label>
+            <h3>Terminal 1: start the server</h3>
+          </div>
+          <div class="sbody">
+            <p>In the terminal from step 1.4 (you are inside <code>server</code>), paste:</p>
+            <div class="cmd"><pre>npm run dev:memory</pre><button type="button" class="copy">Copy</button></div>
+            <p>Wait about 15 seconds while it builds the database.</p>
+            <div class="see"><b>You should see</b> these lines at the end:
+              <br><code>in-memory database: seeds loaded</code>
+              <br><code>Using the IN-MEMORY database. Nothing is saved when the server stops.</code>
+              <br><code>API ready on http://localhost:4000/api/v1 (development)</code></div>
+            <div class="warnbox"><b>Leave this terminal running.</b> Do not close it and do not press Ctrl+C. The app needs it.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="2.2">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">2.2</span></label>
+            <h3>Check the server is healthy</h3>
+          </div>
+          <div class="sbody">
+            <p>Open this address in your browser:
+              <a href="http://localhost:4000/api/v1/health" target="_blank" rel="noopener">http://localhost:4000/api/v1/health</a></p>
+            <div class="see"><b>You should see:</b> <code>{"status":"ok","database":"connected","devSimulator":true}</code></div>
+          </div>
+        </li>
+
+        <li class="step" data-step="2.3">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">2.3</span></label>
+            <h3>Terminal 2: start the web app</h3>
+          </div>
+          <div class="sbody">
+            <p>Open a <b>second, new</b> terminal (VS Code: <b>Terminal &rarr; New Terminal</b>). Paste:</p>
+            <div class="cmd"><pre>cd "C:\Users\Pasindu\OneDrive - Sri Lanka Institute of Information Technology\Desktop\Others\Thash-Y3-Project\frontend______"
+npm run dev</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> <code>VITE v8.4.0 ready in ... ms</code> and
+              <code>Local: http://localhost:5173/</code></div>
+            <div class="warnbox"><b>Leave this terminal running too.</b> From now on you need both terminals open at the same time.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="2.4">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">2.4</span></label>
+            <h3>Open the app and sign in</h3>
+          </div>
+          <div class="sbody">
+            <p>Open <a href="http://localhost:5173" target="_blank" rel="noopener">http://localhost:5173</a> in Chrome or Edge.</p>
+            <p>Type this username and password:</p>
+            <div class="tw"><table>
+              <tr><th>Username</th><th>Password</th></tr>
+              <tr><td><code>order</code></td><td><code>Order@2026</code></td></tr>
+            </table></div>
+            <div class="see"><b>You should see</b> the login page with the blue picture, and after you sign in, the
+              <b>Order Manager dashboard</b> with cards for sales and a chart.</div>
+            <div class="tip">A yellow <b>Test simulator</b> button sits at the bottom left. It plays the Warehouse, mobile and
+              Finance modules while your teammates are still building them. The testing guide tells you when to use it.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="2.5">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">2.5</span></label>
+            <h3>How to stop everything</h3>
+          </div>
+          <div class="sbody">
+            <p>Click inside a terminal and press <b>Ctrl + C</b>. Do it in both terminals. To start again, repeat steps 2.1 and 2.3.</p>
+            <div class="warnbox"><b>Remember:</b> with this method the data is erased every time you stop the server.
+              If you want your orders to stay, do Part 3 and use a Supabase database.</div>
+          </div>
+        </li>
+      </ol>
+      <div class="see" style="margin:0 0 18px">
+        <b>You can stop here and start testing.</b> Open <a href="TESTING.html">TESTING.html</a> and begin with Round 1.
+        Come back to Part 3 when you want the real database.
+      </div>
+    </section>
+
+    <!-- PART 3 -->
+    <section class="part" id="part3" data-title="3. Create the Supabase database">
+      <h2>Part 3. Create the Supabase database <span class="time">about 20 minutes, one time only</span></h2>
+      <p class="lead">Supabase gives you a free PostgreSQL database on the internet. Your data stays there even when you stop the server.</p>
+      <ol class="steps">
+
+        <li class="step" data-step="3.1">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">3.1</span></label>
+            <h3>Ask your team first</h3>
+          </div>
+          <div class="sbody">
+            <p>Does your group already have one Supabase project for everybody? If yes, ask for an invite to it and skip to step 3.4
+              (the owner runs the SQL files once, together with the other members' files).</p>
+            <p>If not, make your own now and tell the team. Nothing in the code changes either way.</p>
+          </div>
+        </li>
+
+        <li class="step" data-step="3.2">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">3.2</span></label>
+            <h3>Create the project</h3>
+          </div>
+          <div class="sbody">
+            <ol>
+              <li>Go to <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> and sign in (GitHub or Google is easiest).</li>
+              <li>Press <b>New project</b>.</li>
+              <li><b>Name:</b> <code>lathpandura-dms</code></li>
+              <li><b>Database Password:</b> press <b>Generate a password</b>, then <b>copy it</b>.</li>
+              <li><b>Region:</b> choose <b>Southeast Asia (Singapore)</b> - it is the closest to Sri Lanka.</li>
+              <li>Press <b>Create new project</b> and wait 2 to 3 minutes.</li>
+            </ol>
+            <div class="stop"><b>Save that password now</b> in a safe place (a password manager, or a private note on your own
+              computer). Supabase will not show it again, and you need it in step 4.2.
+              <br>Never put it in a chat, a document you share, or a git commit.</div>
+            <div class="see"><b>You should see</b> the project dashboard with a green dot and the word <b>Healthy</b>.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="3.3">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">3.3</span></label>
+            <h3>Open the SQL Editor</h3>
+          </div>
+          <div class="sbody">
+            <p>In the left menu of Supabase, click <b>SQL Editor</b>. This is where you paste the files in the next step.
+              The button <b>New query</b> gives you an empty box, and <b>Run</b> (or Ctrl+Enter) runs what is in the box.</p>
+          </div>
+        </li>
+
+        <li class="step" data-step="3.4">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">3.4</span></label>
+            <h3>Run the 8 SQL files, one by one, in this order</h3>
+          </div>
+          <div class="sbody">
+            <p>For <b>each</b> file in the list below:</p>
+            <ol>
+              <li>Open the file in VS Code.</li>
+              <li>Press <b>Ctrl + A</b> (select all), then <b>Ctrl + C</b> (copy).</li>
+              <li>In Supabase SQL Editor press <b>New query</b>, click in the box, press <b>Ctrl + V</b> (paste).</li>
+              <li>Press <b>Run</b>. Wait for the green <b>Success</b> message at the bottom.</li>
+              <li>Tick the file here, then do the next one.</li>
+            </ol>
+            <div class="warnbox"><b>Order matters.</b> File 3 needs file 1, file 5 needs file 3, and so on. Do not skip and do not change the order.</div>
+            <ul class="files" id="sqlFiles">
+              <li data-file="f1"><label class="chk"><input type="checkbox"><span class="fnum">1</span></label>
+                <code>database/migrations/20261205_01_core.sql</code>
+                <span class="what">users, roles, login sessions, audit log, notifications</span></li>
+              <li data-file="f2"><label class="chk"><input type="checkbox"><span class="fnum">2</span></label>
+                <code>database/migrations/20261205_02_stub_master_data.sql</code>
+                <span class="what">temporary: areas, routes, products, stock, vehicles, drivers</span></li>
+              <li data-file="f3"><label class="chk"><input type="checkbox"><span class="fnum">3</span></label>
+                <code>database/migrations/20261205_03_orders_customers.sql</code>
+                <span class="what">customers, channels, customer types</span></li>
+              <li data-file="f4"><label class="chk"><input type="checkbox"><span class="fnum">4</span></label>
+                <code>database/migrations/20261205_04_stub_pricing_rules.sql</code>
+                <span class="what">temporary: discounts and free issue rules</span></li>
+              <li data-file="f5"><label class="chk"><input type="checkbox"><span class="fnum">5</span></label>
+                <code>database/migrations/20261205_05_orders_sales_orders.sql</code>
+                <span class="what">sales orders, order lines, status history</span></li>
+              <li data-file="f6"><label class="chk"><input type="checkbox"><span class="fnum">6</span></label>
+                <code>database/migrations/20261205_06_orders_invoices_deliveries_adjustments.sql</code>
+                <span class="what">invoices, deliveries, adjustment requests</span></li>
+              <li data-file="f7"><label class="chk"><input type="checkbox"><span class="fnum">7</span></label>
+                <code>database/functions_triggers/20261205_01_functions_triggers.sql</code>
+                <span class="what">document numbers, stock reserve and release, audit lock</span></li>
+              <li data-file="f8"><label class="chk"><input type="checkbox"><span class="fnum">8</span></label>
+                <code>database/seeds/20261205_01_dev_seed.sql</code>
+                <span class="what">demo users, products, customers, discounts</span></li>
+            </ul>
+            <div class="tip">These files are safe to run twice. If you are not sure whether a file ran, run it again - nothing breaks.</div>
+            <div class="stop"><b>If a file shows a red error:</b> read the message. "already exists" is harmless, carry on.
+              Anything else usually means a file before it did not run. Go back and run them in order.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="3.5">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">3.5</span></label>
+            <h3>Check the data arrived</h3>
+          </div>
+          <div class="sbody">
+            <p>In the SQL Editor press <b>New query</b>, paste this and press Run:</p>
+            <div class="cmd"><pre>select (select count(*) from users) as users,
+       (select count(*) from products) as products,
+       (select count(*) from customers) as customers;</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> one row: <b>users 8</b>, <b>products 14</b>, <b>customers 8</b>.</div>
+            <div class="stop"><b>If the numbers are 0:</b> file 8 (the seed) did not run. Run it again.</div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PART 4 -->
+    <section class="part" id="part4" data-title="4. Connect the server to Supabase">
+      <h2>Part 4. Connect the server to Supabase <span class="time">about 5 minutes</span></h2>
+      <p class="lead">You only have to fill in <b>one</b> line. Everything else in the settings file is already done.</p>
+      <ol class="steps">
+
+        <li class="step" data-step="4.1">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">4.1</span></label>
+            <h3>Copy the connection string from Supabase</h3>
+          </div>
+          <div class="sbody">
+            <ol>
+              <li>In Supabase, press the <b>Connect</b> button at the top of the page.</li>
+              <li>Find the box named <b>Session pooler</b>.</li>
+              <li>Press the copy icon next to it.</li>
+            </ol>
+            <p>It looks like this:</p>
+            <div class="cmd"><pre>postgresql://postgres.abcdefghijkl:[YOUR-PASSWORD]@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres</pre></div>
+            <div class="warnbox"><b>Use "Session pooler", not "Direct connection".</b> The pooler works from home internet
+              connections; the direct one often does not.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="4.2">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">4.2</span></label>
+            <h3>Paste it into the settings file</h3>
+          </div>
+          <div class="sbody">
+            <ol>
+              <li>In VS Code open the file <code>server/.env</code> (it already exists).</li>
+              <li>Find the line that says <code>DATABASE_URL=</code> and nothing after the <b>=</b>.</li>
+              <li>Paste the string right after the <b>=</b>, with no spaces.</li>
+              <li>Replace <code>[YOUR-PASSWORD]</code> (including the square brackets) with the password you saved in step 3.2.</li>
+              <li>Save the file: <b>Ctrl + S</b>.</li>
+            </ol>
+            <p>The finished line looks like this (one single line):</p>
+            <div class="cmd"><pre>DATABASE_URL=postgresql://postgres.abcdefghijkl:MyRealPassword123@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres</pre></div>
+            <div class="warnbox"><b>If your password has any of these characters</b> <code>@ : / # ? &amp;</code> you must replace them:
+              <br><code>@</code> &rarr; <code>%40</code> &nbsp; <code>:</code> &rarr; <code>%3A</code> &nbsp; <code>/</code> &rarr; <code>%2F</code>
+              &nbsp; <code>#</code> &rarr; <code>%23</code> &nbsp; <code>?</code> &rarr; <code>%3F</code> &nbsp; <code>&amp;</code> &rarr; <code>%26</code>
+              <br>The easiest way is to use a password with only letters and numbers.</div>
+            <div class="stop"><b>Never share this file.</b> It holds your database password. It is already in
+              <code>.gitignore</code>, so git will not upload it. Do not paste its contents into a chat or a report.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="4.3">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">4.3</span></label>
+            <h3>Start the server with the real database</h3>
+          </div>
+          <div class="sbody">
+            <p>In Terminal 1 press <b>Ctrl + C</b> to stop the old server, then paste:</p>
+            <div class="cmd"><pre>npm run dev</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> <code>API ready on http://localhost:4000/api/v1 (development)</code>
+              and <b>no</b> warning about the in-memory database.</div>
+            <p>Check <a href="http://localhost:4000/api/v1/health" target="_blank" rel="noopener">http://localhost:4000/api/v1/health</a> again:</p>
+            <div class="see"><b>You should see</b> <code>"database":"connected"</code>.</div>
+            <div class="stop"><b>If you see red text:</b> go to <a href="#part10">Part 10</a> - the messages there tell you exactly what to fix.</div>
+          </div>
+        </li>
+
+        <li class="step" data-step="4.4">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">4.4</span></label>
+            <h3>Switch the Test simulator on (only while testing)</h3>
+          </div>
+          <div class="sbody">
+            <p>With the real database the yellow <b>Test simulator</b> button is hidden. To get it back while you test,
+              add this line at the end of <code>server/.env</code>, save, and restart the server (Ctrl + C, then <code>npm run dev</code>):</p>
+            <div class="cmd"><pre>DEV_SIMULATOR=true</pre><button type="button" class="copy">Copy</button></div>
+            <div class="warnbox">Change it back to <code>false</code> when your teammates' modules are ready, or before you hand the project in.</div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PART 5 -->
+    <section class="part" id="part5" data-title="5. The demo logins">
+      <h2>Part 5. The demo logins</h2>
+      <p class="lead">These users come from the seed file (file 8). Only <b>order</b> can use your module; the others see a
+        "coming soon" page until your teammates finish theirs.</p>
+      <div class="tw"><table>
+        <tr><th>Username</th><th>Password</th><th>Role</th><th>What it can open</th></tr>
+        <tr><td><code>order</code></td><td><code>Order@2026</code></td><td>Order Manager</td><td><b>Your module</b></td></tr>
+        <tr><td><code>salesrep</code></td><td><code>Sales@2026</code></td><td>Sales Representative</td><td>placeholder page</td></tr>
+        <tr><td><code>salesrep2</code></td><td><code>Sales@2026</code></td><td>Sales Representative</td><td>placeholder page</td></tr>
+        <tr><td><code>warehouse</code></td><td><code>Warehouse@2026</code></td><td>Warehouse Manager</td><td>placeholder page</td></tr>
+        <tr><td><code>finance</code></td><td><code>Finance@2026</code></td><td>Finance Manager</td><td>placeholder page</td></tr>
+        <tr><td><code>fleet</code></td><td><code>Fleet@2026</code></td><td>Fleet Manager</td><td>placeholder page</td></tr>
+        <tr><td><code>admin</code></td><td><code>Admin@2026</code></td><td>Administrator</td><td>placeholder page</td></tr>
+      </table></div>
+      <ol class="steps">
+        <li class="step" data-step="5.1">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">5.1</span></label>
+            <h3>Change these passwords before the demo</h3>
+          </div>
+          <div class="sbody">
+            <p>Make a new secret code for a password (run this in the <code>server</code> folder):</p>
+            <div class="cmd"><pre>npm run hash-password -- "MyNewPassword@2026"</pre><button type="button" class="copy">Copy</button></div>
+            <p>Copy the long line it prints. In the Supabase SQL Editor, run this with your own values:</p>
+            <div class="cmd"><pre>update users set password_hash = 'paste-the-long-line-here'
+where username = 'order';</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> <code>Success. No rows returned</code>, and the new password works at the login page.</div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PART 6 -->
+    <section class="part" id="part6" data-title="6. Check everything still works">
+      <h2>Part 6. Check everything still works (automatic tests)</h2>
+      <p class="lead">These tests do not touch your Supabase database. They are good proof for your report, and they tell you
+        at once if something broke.</p>
+      <ol class="steps">
+        <li class="step" data-step="6.1">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">6.1</span></label>
+            <h3>Test the server and the SQL files</h3>
+          </div>
+          <div class="sbody">
+            <p>Open a third terminal (or stop the server first), then:</p>
+            <div class="cmd"><pre>cd "C:\Users\Pasindu\OneDrive - Sri Lanka Institute of Information Technology\Desktop\Others\Thash-Y3-Project\frontend______\server"
+npm test</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> <code>Test Files  2 passed (2)</code> and <code>Tests  59 passed (59)</code>.</div>
+            <div class="tip">These tests build a small database from your SQL files, so if they pass, your SQL is correct.</div>
+          </div>
+        </li>
+        <li class="step" data-step="6.2">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">6.2</span></label>
+            <h3>Test the web screens</h3>
+          </div>
+          <div class="sbody">
+            <div class="cmd"><pre>cd ..
+npm test</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> <code>Tests  21 passed (21)</code>.</div>
+          </div>
+        </li>
+        <li class="step" data-step="6.3">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">6.3</span></label>
+            <h3>Check the code style and build a release copy</h3>
+          </div>
+          <div class="sbody">
+            <div class="cmd"><pre>npm run lint
+npm run build</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> no output from lint (silence is good), then <code>built in ... ms</code>.</div>
+            <p>Take a screenshot of the test results for your report.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PART 7 -->
+    <section class="part" id="part7" data-title="7. Play the other modules">
+      <h2>Part 7. Play the other modules while testing</h2>
+      <p class="lead">Your module is only allowed to <b>read</b> what Warehouse, the delivery app and Finance do.
+        So to test your screens, something must act as them. There are two ways.</p>
+
+      <h3 style="margin:14px 0 6px">Way 1 - the button in the app (easiest)</h3>
+      <p>When the server runs with <code>npm run dev:memory</code>, or with <code>DEV_SIMULATOR=true</code>, a yellow
+        <b>Test simulator</b> button appears at the bottom left of the app. With it you can:</p>
+      <ul>
+        <li>move an order through <b>picking &rarr; packing &rarr; packed &rarr; dispatched</b> (Warehouse);</li>
+        <li>tick <b>Issue one unit less</b> to test a short delivery;</li>
+        <li>mark a delivery <b>dispatched / delivered / partially delivered / failed</b> (the sales rep's phone);</li>
+        <li>make a sales rep <b>ask for an invoice change</b>;</li>
+        <li>set the Finance <b>verified / paid</b> statuses.</li>
+      </ul>
+
+      <h3 style="margin:14px 0 6px">Way 2 - commands (needs the Supabase database)</h3>
+      <p>Run these in the <code>server</code> folder. Change the numbers to the ones you see in the app:</p>
+      <div class="cmd"><pre>npm run simulate -- warehouse SO-2026-000001 packed
+npm run simulate -- warehouse SO-2026-000001 packed --short
+npm run simulate -- delivery DLV-2026-000001 dispatched
+npm run simulate -- delivery DLV-2026-000001 delivered
+npm run simulate -- adjustment INV-2026-000001
+npm run simulate -- adjustment INV-2026-000001 --increase
+npm run simulate -- finance INV-2026-000001 verified
+npm run simulate -- finance INV-2026-000001 paid</pre><button type="button" class="copy">Copy</button></div>
+      <div class="tip">Run <code>npm run simulate</code> with nothing after it to see the list again.
+        This way does <b>not</b> work with <code>dev:memory</code>, because that database lives inside the running server - use the button instead.</div>
+    </section>
+
+    <!-- PART 8 -->
+    <section class="part" id="part8" data-title="8. Test the app screen by screen">
+      <h2>Part 8. Test the app, screen by screen</h2>
+      <p class="lead">Everything is ready. Now check each requirement with your own eyes.</p>
+      <div class="see" style="font-size:16px">
+        Open <a href="TESTING.html"><b>TESTING.html</b></a> and start at <b>Round 1</b>.
+        It has 12 rounds, each with small steps and what you should see. You can tick, mark pass or fail,
+        write notes, and copy the result for your report.
+      </div>
+    </section>
+
+    <!-- PART 9 -->
+    <section class="part" id="part9" data-title="9. Put it in the group repository">
+      <h2>Part 9. Put the work in the group repository (git)</h2>
+      <p class="lead">Do this when your group repository exists. These are your commands - run them yourself, one at a time.</p>
+      <ol class="steps">
+        <li class="step" data-step="9.1">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">9.1</span></label>
+            <h3>Move the folders to the group structure</h3>
+          </div>
+          <div class="sbody">
+            <p>The group repository uses different folder names. Copy your work like this:</p>
+            <div class="tw"><table>
+              <tr><th>Your folder now</th><th>In the group repository</th></tr>
+              <tr><td><code>src/</code>, <code>index.html</code>, <code>package.json</code>, <code>package-lock.json</code>, <code>vite.config.js</code>, <code>vitest.config.js</code>, <code>eslint.config.js</code>, <code>public/</code></td><td><code>web/client/</code></td></tr>
+              <tr><td><code>server/</code> (the whole folder)</td><td><code>web/server/</code></td></tr>
+              <tr><td><code>database/</code></td><td><code>database/</code> (same place)</td></tr>
+              <tr><td><code>README.md</code>, <code>SETUP.html</code>, <code>SETUP.md</code>, <code>TESTING.html</code>, <code>TESTING.md</code>, the plan files</td><td><code>docs/</code></td></tr>
+            </table></div>
+            <div class="stop"><b>Never copy</b> <code>node_modules/</code>, <code>dist/</code> or <code>server/.env</code>.</div>
+            <div class="see"><b>No code has to change.</b> Your module's screens stay in
+              <code>web/client/src/modules/orders/</code> next to your teammates' <code>fleet/</code>, <code>admin/</code>,
+              <code>warehouse/</code> and <code>finance/</code> folders, and the API stays in
+              <code>web/server/src/orders/</code> next to <code>core/</code> and <code>middleware/</code>. The server looks
+              <i>upwards</i> for the <code>database</code> folder, so it finds the SQL files from either place.</div>
+            <div class="tip">After moving, run <code>npm install</code> once inside <code>web/client</code> and once inside
+              <code>web/server</code> (the packages are not copied), and make a new <code>web/server/.env</code> by hand -
+              copy <code>.env.example</code> and fill it in again.</div>
+          </div>
+        </li>
+        <li class="step" data-step="9.2">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">9.2</span></label>
+            <h3>Make your branch and your first commit</h3>
+          </div>
+          <div class="sbody">
+            <div class="cmd"><pre>git checkout -b feature/order-management
+git status</pre><button type="button" class="copy">Copy</button></div>
+            <div class="stop"><b>Look at the list from <code>git status</code> carefully.</b> If you see
+              <code>.env</code> or <code>node_modules</code>, stop and fix <code>.gitignore</code> before going on.
+              The group <code>.gitignore</code> needs a plain <code>.env</code> line with no slash in front of it, so that
+              <code>web/server/.env</code> is ignored too. Check it before your first commit.</div>
+            <div class="cmd"><pre>git add .
+git commit -m "Order Management module: client, API and database"
+git push -u origin feature/order-management</pre><button type="button" class="copy">Copy</button></div>
+            <div class="see"><b>You should see</b> your branch on GitHub, and a link to open a pull request.</div>
+          </div>
+        </li>
+        <li class="step" data-step="9.3">
+          <div class="shead">
+            <label class="chk"><input type="checkbox"><span class="num">9.3</span></label>
+            <h3>Tell your teammates these three things</h3>
+          </div>
+          <div class="sbody">
+            <ol>
+              <li><b>Two SQL files are temporary.</b> <code>..._02_stub_master_data.sql</code> and
+                <code>..._04_stub_pricing_rules.sql</code> only exist until Admin, Warehouse and Finance make their real tables.
+                Delete them then - my code reads those tables only through <code>server/src/orders/integrations/</code>.</li>
+              <li><b>One module writes one status.</b> Orders writes the order status; Warehouse writes the warehouse status;
+                the mobile app writes the delivery status; Finance writes verification and payment. Nobody writes another
+                module's column.</li>
+              <li><b>Login is shared.</b> The <code>users</code> table, the login API and the role guard are in
+                <code>server/src/core/</code>. Everyone can use them - no need to build login again.</li>
+            </ol>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PART 10 -->
+    <section class="part" id="part10" data-title="10. When something goes wrong">
+      <h2>Part 10. When something goes wrong</h2>
+      <p class="lead">Find your message in the left column. The right column tells you what to do.</p>
+      <div class="tw"><table>
+        <tr><th>What you see</th><th>What to do</th></tr>
+        <tr><td><code>'node' is not recognized</code></td><td>Node.js is not installed, or the terminal is old. Install Node LTS and open a new terminal.</td></tr>
+        <tr><td><code>Invalid server configuration ... DATABASE_URL: is required</code></td><td>The <code>DATABASE_URL</code> line in <code>server/.env</code> is still empty. Do step 4.2.</td></tr>
+        <tr><td><code>password authentication failed for user</code></td><td>The password in the connection string is wrong, or a special character was not replaced. See step 4.2.</td></tr>
+        <tr><td><code>getaddrinfo ENOTFOUND</code> or a timeout</td><td>The host part of the string is wrong, or your internet is blocking it. Copy the <b>Session pooler</b> string again.</td></tr>
+        <tr><td><code>relation "users" does not exist</code></td><td>The SQL files did not run, or not all of them. Do step 3.4 again, in order.</td></tr>
+        <tr><td><code>Port 4000 is already in use</code></td><td>A server is already running. Find the old terminal and press Ctrl + C, or change <code>PORT</code> in <code>server/.env</code>.</td></tr>
+        <tr><td>Port 5173 is busy</td><td>Vite will use 5174 and tell you. Open the address it prints.</td></tr>
+        <tr><td>Login says <b>Cannot reach the server</b></td><td>Terminal 1 is not running. Start the server again (step 2.1 or 4.3).</td></tr>
+        <tr><td>Login works, then every page says <b>Please sign in</b></td><td>You opened the app on the wrong address. Use <code>http://localhost:5173</code>, not <code>127.0.0.1</code> and not port 4000.</td></tr>
+        <tr><td><b>Invalid username/email or password</b> with the right password</td><td>The seed file (file 8) did not run, or you changed the password. Check with <code>select username from users;</code> in Supabase.</td></tr>
+        <tr><td>The screen is empty and the browser console shows red errors</td><td>Press Ctrl + Shift + R to reload fully. If it stays, copy the red text and send it to me.</td></tr>
+        <tr><td>Supabase says the project is <b>paused</b></td><td>Free projects pause after about a week with no use. Open the dashboard and press <b>Restore</b>. Do this the day before a demo.</td></tr>
+        <tr><td>The yellow <b>Test simulator</b> button is missing</td><td>Use <code>npm run dev:memory</code>, or add <code>DEV_SIMULATOR=true</code> to <code>server/.env</code> and restart the server.</td></tr>
+      </table></div>
+      <div class="tip">Still stuck? Copy the <b>whole</b> red message from the terminal or the browser console and send it to me.
+        The first line is rarely enough.</div>
+    </section>
+  </main>
+</div>
+
+<footer class="end">
+  <p>Order Management Module &middot; Lathpandura Distribution Management System &middot; SLIIT Year 3 group project.
+    Other pages: <a href="TESTING.html">TESTING.html</a> (test every screen),
+    <a href="ORDER_MODULE_PLAN.html">ORDER_MODULE_PLAN.html</a> (the plan and the open questions),
+    <a href="README.md">README.md</a>.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'orders-setup-progress-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  }
+
+  function toast(text) {
+    var el = document.getElementById('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  // every tickable item: the steps and the 8 SQL files
+  var items = [];
+  document.querySelectorAll('li.step').forEach(function (li) {
+    items.push({ id: 's' + li.getAttribute('data-step'), el: li, box: li.querySelector('input[type=checkbox]') });
+  });
+  document.querySelectorAll('#sqlFiles li').forEach(function (li) {
+    items.push({ id: li.getAttribute('data-file'), el: li, box: li.querySelector('input[type=checkbox]') });
+  });
+
+  function paint() {
+    var done = 0;
+    items.forEach(function (item) {
+      var on = !!state[item.id];
+      item.box.checked = on;
+      item.el.classList.toggle('done', on);
+      if (on) done++;
+    });
+    document.getElementById('count').textContent = done + ' of ' + items.length + ' steps done';
+    document.getElementById('barFill').style.width = (items.length ? (done / items.length) * 100 : 0) + '%';
+  }
+
+  items.forEach(function (item) {
+    item.box.addEventListener('change', function () {
+      state[item.id] = item.box.checked;
+      save();
+      paint();
+    });
+  });
+
+  // table of contents, built from the parts
+  var toc = document.getElementById('toc');
+  document.querySelectorAll('section.part').forEach(function (sec) {
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + sec.id;
+    a.textContent = sec.getAttribute('data-title');
+    li.appendChild(a);
+    toc.appendChild(li);
+  });
+
+  // highlight the part you are reading
+  if ('IntersectionObserver' in window) {
+    var links = {};
+    document.querySelectorAll('nav.toc a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          Object.keys(links).forEach(function (id) { links[id].classList.remove('on'); });
+          if (links[entry.target.id]) links[entry.target.id].classList.add('on');
+        }
+      });
+    }, { rootMargin: '-100px 0px -70% 0px' });
+    document.querySelectorAll('section.part').forEach(function (sec) { obs.observe(sec); });
+  }
+
+  // copy buttons on the command boxes
+  document.querySelectorAll('.cmd button.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.parentNode.querySelector('pre').textContent;
+      function done() { btn.textContent = 'Copied'; toast('Copied. Paste it in the terminal.'); setTimeout(function () { btn.textContent = 'Copy'; }, 1400); }
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { toast('Could not copy. Select the text yourself.'); }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', function () { window.print(); });
+  document.getElementById('btnClear').addEventListener('click', function () {
+    if (!confirm('Remove all your ticks on this page?')) return;
+    state = {}; save(); paint(); toast('Ticks cleared.');
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>
