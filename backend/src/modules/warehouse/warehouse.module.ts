@@ -1,11 +1,24 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../database/database.module';
+import { InboundController } from './inbound.controller';
+import { InventoryController } from './inventory.controller';
+import { RequestsController } from './requests.controller';
+import { SupplierController } from './supplier.controller';
+import { WarehouseAuthController } from './warehouse-auth.controller';
+import { WarehouseAuthService } from './warehouse-auth.service';
 import { WarehouseController } from './warehouse.controller';
 import { WarehouseService } from './warehouse.service';
 
 @Module({
   imports: [DatabaseModule],
-  controllers: [WarehouseController],
-  providers: [WarehouseService],
+  controllers: [
+    WarehouseController,
+    WarehouseAuthController,
+    SupplierController,
+    InventoryController,
+    RequestsController,
+    InboundController,
+  ],
+  providers: [WarehouseService, WarehouseAuthService],
 })
 export class WarehouseModule {}
