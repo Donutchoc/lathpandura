@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Boxes, Package, TriangleAlert, Search, Plus, Pencil, Trash2, Printer, MapPin, X } from 'lucide-react'
+import { Boxes, Package, TriangleAlert, Search, Plus, Pencil, Trash2, Printer, MapPin, LogIn, X } from 'lucide-react'
 
 const empty = { name: '', address: '' }
 const input = 'mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100'
@@ -40,7 +40,7 @@ function Modal({ title, onClose, children }) {
   )
 }
 
-export default function Warehouses() {
+export default function Warehouses({ onOpen }) {
   const [rows, setRows] = useState([])
   const [form, setForm] = useState(null)
   const [doomed, setDoomed] = useState(null)
@@ -147,8 +147,11 @@ export default function Warehouses() {
                   </div>
                 </div>
                 <div className="mt-5 flex gap-2 print:hidden">
-                  <button onClick={() => setForm(w)} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-50 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100">
-                    <Pencil size={16} /> Edit
+                  <button onClick={() => onOpen(w)} className={`${gradient} flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium`}>
+                    <LogIn size={16} /> Log in
+                  </button>
+                  <button aria-label={`Edit ${w.name}`} onClick={() => setForm(w)} className="rounded-xl bg-indigo-50 px-3 text-indigo-700 hover:bg-indigo-100">
+                    <Pencil size={18} />
                   </button>
                   <button aria-label={`Delete ${w.name}`} onClick={() => setDoomed(w)} className="rounded-xl px-3 text-slate-400 hover:bg-red-50 hover:text-red-600">
                     <Trash2 size={18} />
