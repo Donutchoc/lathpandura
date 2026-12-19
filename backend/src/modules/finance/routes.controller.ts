@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+} from '@nestjs/common';
+
 import { RoutesService } from './routes.service';
 import { CreateRouteDto } from './dto/create-route.dto';
 import { CreateAreaDto } from './dto/create-area.dto';
@@ -18,6 +27,16 @@ export class RoutesController {
     return this.service.findAllRoutes();
   }
 
+  @Get('assignments/history')
+  findAssignmentHistory() {
+    return this.service.findAssignmentHistory();
+  }
+
+  @Get('sales-reps/overview')
+  findSalesRepOverview() {
+    return this.service.findSalesRepOverview();
+  }
+
   @Post(':routeId/areas')
   addArea(
     @Param('routeId', ParseIntPipe) routeId: number,
@@ -31,7 +50,19 @@ export class RoutesController {
     @Param('routeId', ParseIntPipe) routeId: number,
     @Body() dto: AssignRouteDto,
   ) {
-    return this.service.assignRoute(routeId, dto.salesRepId, dto.assignedFrom);
+    return this.service.assignRoute(
+      routeId,
+      dto.salesRepId,
+      dto.assignedFrom,
+    );
+  }
+
+  @Post(':routeId/unassign')
+  unassign(
+    @Param('routeId', ParseIntPipe) routeId: number,
+    @Body('assignedTo') assignedTo: string,
+  ) {
+    return this.service.unassignRoute(routeId, assignedTo);
   }
 }
 

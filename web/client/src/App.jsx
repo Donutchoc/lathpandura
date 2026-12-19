@@ -1,52 +1,24 @@
-import { useState } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import FinanceLayout from './modules/finance/layouts/FinanceLayout';
 import RoutesPage from './modules/finance/pages/RoutesPage';
+import AssignmentHistoryPage from './modules/finance/pages/AssignmentHistoryPage';
+import SalesRepsPage from './modules/finance/pages/SalesRepsPage';
 
-function App() {
-  const [count, setCount] = useState(0)
 
+export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Finance Routes Page */}
-        <Route path="/finance/routes" element={<RoutesPage />} />
+        <Route path="/finance" element={<FinanceLayout />}>
+          <Route index element={<Navigate to="routes" replace />} />
+          <Route path="routes" element={<RoutesPage />} />
+          <Route path="sales-reps" element={<SalesRepsPage />} />
+          <Route path='assignments' element={<AssignmentHistoryPage/>}/>
+          
+        </Route>
 
-        {/* Existing Vite starter page */}
-        <Route path="/" element={
-          <>
-            <section id="center">
-              <div className="hero">
-                <img src={heroImg} className="base" width="170" height="179" alt="" />
-                <img src={reactLogo} className="framework" alt="React logo" />
-                <img src={viteLogo} className="vite" alt="Vite logo" />
-              </div>
-              <div>
-                <h1>Get started</h1>
-                <p>
-                  Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-                </p>
-              </div>
-              <button
-                type="button"
-                className="counter"
-                onClick={() => setCount((count) => count + 1)}
-              >
-                Count is {count}
-              </button>
-            </section>
-
-            <div className="ticks"></div>
-
-            {/* Keep the rest of your existing Vite starter page here */}
-          </>
-        } />
+        <Route path="*" element={<Navigate to="/finance/routes" replace />} />
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
-
-export default App
