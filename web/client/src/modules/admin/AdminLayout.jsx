@@ -1,62 +1,85 @@
 
 import { useState } from 'react'
 import {
-  LayoutDashboard, Users, ShieldCheck, KeyRound, UserCog,
-  Activity, History, BarChart3, Database, LockKeyhole,
-  Settings, Bell, LogOut, ArrowLeft, Search,
-  ChevronsLeft, ChevronsRight, CalendarDays
+  LayoutDashboard,
+  Users,
+  ShieldCheck,
+  KeyRound,
+  Activity,
+  BarChart3,
+  Database,
+  Settings,
+  Bell,
+  LogOut,
+  ArrowLeft,
+  Search,
+  ChevronsLeft,
+  ChevronsRight,
+  CalendarDays
 } from 'lucide-react'
 
 import logo from '../../assets/logo.png'
-import LoginHistory from './LoginHistory'
 import ActivityLogs from './ActivityLogs'
+import UserManagement from './UserManagement'
+
+/* ================= SIDEBAR MENU ================= */
 
 const groups = [
   {
-    title: 'OVERVIEW',
+    title: 'WORKSPACE',
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard }
-    ]
-  },
-  {
-    title: 'USER MANAGEMENT',
-    items: [
-      { id: 'users', label: 'Users', icon: Users },
-      { id: 'roles', label: 'Roles', icon: ShieldCheck },
-      { id: 'permissions', label: 'Permissions', icon: KeyRound },
-      { id: 'categories', label: 'User Categories', icon: UserCog }
-    ]
-  },
-  {
-    title: 'MONITORING',
-    items: [
-      { id: 'activity', label: 'Activity Logs', icon: Activity },
-      { id: 'login-history', label: 'Login History', icon: History }
-    ]
-  },
-  {
-    title: 'REPORTS',
-    items: [
-      { id: 'reports', label: 'System Reports', icon: BarChart3 }
+      {
+        id: 'dashboard',
+        label: 'Dashboard',
+        icon: LayoutDashboard
+      },
+      {
+        id: 'users',
+        label: 'User Management',
+        icon: Users
+      },
+      {
+        id: 'roles',
+        label: 'Role Management',
+        icon: ShieldCheck
+      },
+      {
+        id: 'permissions',
+        label: 'Permission Management',
+        icon: KeyRound
+      },
+      {
+        id: 'audit-logs',
+        label: 'Audit Logs',
+        icon: Activity
+      },
+      {
+        id: 'reports',
+        label: 'System Reports',
+        icon: BarChart3
+      }
     ]
   },
   {
     title: 'SYSTEM',
     items: [
-      { id: 'backup', label: 'Backup & Recovery', icon: Database },
-      { id: 'policies', label: 'Login Policies', icon: LockKeyhole },
-      { id: 'settings', label: 'Security Settings', icon: Settings }
-    ]
-  },
-  {
-    title: 'NOTIFICATIONS',
-    items: [
-      { id: 'notifications', label: 'Notifications', icon: Bell }
+      {
+        id: 'backup',
+        label: 'Database Backup',
+        icon: Database
+      },
+      {
+        id: 'settings',
+        label: 'System Settings',
+        icon: Settings
+      }
     ]
   }
 ]
 
 const allItems = groups.flatMap(group => group.items)
+
+/* ================= ADMIN LAYOUT ================= */
 
 export default function AdminLayout({ user, onLogout, children }) {
   const [collapsed, setCollapsed] = useState(false)
@@ -90,6 +113,7 @@ export default function AdminLayout({ user, onLogout, children }) {
         }`}
       >
         <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-blue-600/30 blur-3xl" />
+
         <div className="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" />
 
         {/* LOGO */}
@@ -111,6 +135,7 @@ export default function AdminLayout({ user, onLogout, children }) {
               <h2 className="text-[15px] font-bold tracking-wide text-white">
                 Lathpandura
               </h2>
+
               <p className="text-[10px] uppercase tracking-wider text-blue-300/80">
                 Administration
               </p>
@@ -185,6 +210,7 @@ export default function AdminLayout({ user, onLogout, children }) {
                 <p className="truncate text-sm font-medium text-white">
                   {user?.full_name || 'Administrator'}
                 </p>
+
                 <p className="text-[11px] text-slate-400">
                   System Admin
                 </p>
@@ -192,6 +218,7 @@ export default function AdminLayout({ user, onLogout, children }) {
             )}
           </div>
 
+          {/* COLLAPSE BUTTON */}
           <button
             type="button"
             onClick={() => setCollapsed(value => !value)}
@@ -228,6 +255,7 @@ export default function AdminLayout({ user, onLogout, children }) {
               <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
                 <span>Lathpandura Distribution</span>
                 <span>/</span>
+
                 <span className="font-medium text-blue-600">
                   {currentPage}
                 </span>
@@ -242,6 +270,7 @@ export default function AdminLayout({ user, onLogout, children }) {
           {/* SEARCH */}
           <div className="hidden max-w-sm flex-1 items-center gap-2 rounded-2xl bg-slate-100/80 px-3 py-2 ring-1 ring-slate-200 focus-within:bg-white focus-within:ring-blue-400 lg:flex">
             <Search size={15} className="text-slate-400" />
+
             <input
               placeholder="Search..."
               className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
@@ -250,11 +279,14 @@ export default function AdminLayout({ user, onLogout, children }) {
 
           {/* RIGHT SECTION */}
           <div className="flex shrink-0 items-center gap-2.5">
+
+            {/* DATE */}
             <div className="hidden items-center gap-1.5 rounded-xl bg-slate-100/80 px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200 2xl:flex">
               <CalendarDays size={14} />
               {today}
             </div>
 
+            {/* LANGUAGE */}
             <div className="flex rounded-xl bg-slate-100 p-0.5 text-xs font-medium ring-1 ring-slate-200">
               {['si', 'en'].map(language => (
                 <button
@@ -272,14 +304,16 @@ export default function AdminLayout({ user, onLogout, children }) {
               ))}
             </div>
 
+            {/* NOTIFICATIONS */}
             <button
               type="button"
-              onClick={() => setActiveTab('notifications')}
+              onClick={() => setActiveTab('audit-logs')}
               className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 ring-1 ring-slate-200 hover:bg-white"
             >
               <Bell size={16} />
             </button>
 
+            {/* LOGOUT */}
             <button
               type="button"
               onClick={onLogout}
@@ -291,26 +325,29 @@ export default function AdminLayout({ user, onLogout, children }) {
           </div>
         </header>
 
-        {/* PAGE CONTENT */}
-        <main className="min-h-0 flex-1 overflow-y-auto rounded-3xl bg-white/50 p-5">
-          {activeTab === 'dashboard' ? (
-            children
-          ) : activeTab === 'activity' ? (
-            <ActivityLogs />
-          ) : activeTab === 'login-history' ? (
-            <LoginHistory />
-          ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-bold text-slate-900">
-                {currentPage}
-              </h2>
+        
+{/* PAGE CONTENT */}
+<main className="min-h-0 flex-1 overflow-y-auto rounded-3xl bg-white/50 p-5">
 
-              <p className="mt-2 text-sm text-slate-500">
-                This section will be implemented according to the Admin Module requirements.
-              </p>
-            </div>
-          )}
-        </main>
+  {activeTab === 'dashboard' ? (
+    children
+  ) : activeTab === 'users' ? (
+    <UserManagement />
+  ) : activeTab === 'audit-logs' ? (
+    <ActivityLogs />
+  ) : (
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="text-xl font-bold text-slate-900">
+        {currentPage}
+      </h2>
+
+      <p className="mt-2 text-sm text-slate-500">
+        This section will be implemented according to the Admin Module requirements.
+      </p>
+    </div>
+  )}
+
+</main>
 
       </div>
     </div>
