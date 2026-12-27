@@ -21,6 +21,8 @@ import {
 import logo from '../../assets/logo.png'
 import ActivityLogs from './ActivityLogs'
 import UserManagement from './UserManagement'
+import RoleManagement from './RoleManagement'
+import PermissionManagement from './PermissionManagement'
 
 /* ================= SIDEBAR MENU ================= */
 
@@ -333,6 +335,10 @@ export default function AdminLayout({ user, onLogout, children }) {
     children
   ) : activeTab === 'users' ? (
     <UserManagement />
+    ) : activeTab === 'roles' ? (
+  <RoleManagement />
+  ) : activeTab === 'permissions' ? (
+  <PermissionManagement />
   ) : activeTab === 'audit-logs' ? (
     <ActivityLogs />
   ) : (
