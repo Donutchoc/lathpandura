@@ -1,0 +1,17 @@
+
+CREATE TABLE manager (
+  manager_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  manager_name VARCHAR(150) NOT NULL,
+  phone VARCHAR(20),
+  email VARCHAR(150),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE warehouse_manager (
+  warehouse_id BIGINT PRIMARY KEY REFERENCES warehouse(warehouse_id) ON DELETE CASCADE,
+  manager_id BIGINT NOT NULL REFERENCES manager(manager_id),
+  assigned_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE manager ENABLE ROW LEVEL SECURITY;
+ALTER TABLE warehouse_manager ENABLE ROW LEVEL SECURITY;

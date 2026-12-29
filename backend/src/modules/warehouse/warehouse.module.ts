@@ -8,6 +8,8 @@ import { WarehouseAuthController } from './warehouse-auth.controller';
 import { WarehouseAuthService } from './warehouse-auth.service';
 import { WarehouseController } from './warehouse.controller';
 import { WarehouseService } from './warehouse.service';
+import { LocationsController } from './locations.controller';
+import { BatchesController } from './batches.controller';
 
 @Module({
   imports: [DatabaseModule],
@@ -18,6 +20,8 @@ import { WarehouseService } from './warehouse.service';
     InventoryController,
     RequestsController,
     InboundController,
+    LocationsController,
+    BatchesController,
   ],
   providers: [WarehouseService, WarehouseAuthService],
 })

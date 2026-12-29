@@ -7,10 +7,13 @@ import {
   ChevronsLeft, ChevronsRight, CalendarDays, Inbox,
   Warehouse
 } from "lucide-react";
+import BatchesPage from "./BatchesPage";
 import DashboardPage from "./DashboardPage";
 import InventoryPage from "./InventoryPage";
+import LocationsPage from "./LocationsPage";
 import StockRequestsPage from "./StockRequestsPage";
 import InboundPage from "./InboundPage";
+import OutboundPage from "./OutboundPage";
 import SupplierOrders from "./SupplierOrders";
 
 const groups = [
@@ -52,7 +55,7 @@ const groups = [
 ];
 
 const allItems = groups.flatMap(g => g.items);
-const BUILT = ["dashboard", "inventory", "requests", "inbound", "suppliers"];
+const BUILT = ["dashboard", "inventory", "locations", "requests", "inbound", "outbound", "suppliers","batches"];
 
 export default function WarehouseLayout({ warehouse, token, onExit }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -61,6 +64,7 @@ export default function WarehouseLayout({ warehouse, token, onExit }) {
   const [pending, setPending] = useState(0);
 
   const base = `/api/warehouses/${warehouse.id}`;
+  const initials = (warehouse.managerName || "WM").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
   const code = `WH-${String(warehouse.id).padStart(2, "0")}`;
   const currentPage = allItems.find(i => i.id === activeTab)?.label ?? "Dashboard";
 
@@ -156,11 +160,11 @@ export default function WarehouseLayout({ warehouse, token, onExit }) {
         <div className="relative space-y-2 border-t border-white/10 p-3">
           <div className={`flex items-center gap-3 rounded-2xl bg-white/5 p-2 ${collapsed ? "justify-center" : ""}`}>
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-sm font-bold text-white">
-              WM
+              {initials}
             </div>
             {!collapsed && (
               <div className="min-w-0 leading-tight">
-                <p className="truncate text-sm font-medium text-white">Warehouse Manager</p>
+                <p className="truncate text-sm font-medium text-white">{warehouse.managerName || "Manager not set"}</p>
                 <p className="truncate text-[11px] text-slate-400">{warehouse.name}</p>
               </div>
             )}
@@ -255,11 +259,14 @@ export default function WarehouseLayout({ warehouse, token, onExit }) {
         <main className="min-h-0 flex-1 overflow-y-auto rounded-3xl p-1">
           {activeTab === "dashboard" && <DashboardPage url={base} token={token} />}
           {activeTab === "inventory" && <InventoryPage url={base} token={token} />}
+          {activeTab === "locations" && <LocationsPage url={base} token={token} />}
           {activeTab === "requests" && (
             <StockRequestsPage url={base} token={token} onChanged={refreshPending} />
           )}
           {activeTab === "inbound" && <InboundPage url={base} token={token} />}
+          {activeTab === "outbound" && <OutboundPage url={base} token={token} onChanged={refreshPending} />}
           {activeTab === "suppliers" && <SupplierOrders url={base} token={token} />}
+          {activeTab === "batches" && <BatchesPage url={base} token={token} />}
           {!BUILT.includes(activeTab) && (
             <div className="grid h-full place-items-center rounded-3xl bg-white/70 text-slate-500">
               {currentPage} is coming soon
